@@ -1,0 +1,335 @@
+<div class="model-viewer" data-model-viewer>
+	<div class="viewer-hint" data-viewer-hint>
+		<span class="mouse-icon" aria-hidden="true"></span>
+		<span>ARRASTRA PARA ROTAR<br />RUEDA PARA ACERCAR</span>
+	</div>
+	<div class="viewer-tools" aria-label="Controles del visor">
+		<button type="button" data-rotate aria-pressed="false" title="Activar rotación automática">
+			<span class="tool-icon rotate-icon" aria-hidden="true">↻</span>
+			<span class="tool-label">ROTAR</span>
+		</button>
+		<button type="button" data-reset title="Restablecer vista">
+			<span class="tool-icon" aria-hidden="true">⌖</span>
+			<span class="tool-label">CENTRAR</span>
+		</button>
+		<button type="button" data-fullscreen title="Ver en pantalla completa">
+			<span class="tool-icon fullscreen-icon" aria-hidden="true"></span>
+			<span class="tool-label">AMPLIAR</span>
+		</button>
+	</div>
+</div>
+
+<style>
+	.model-viewer {
+		height: 100%;
+		overflow: hidden;
+		position: relative;
+		width: 100%;
+	}
+
+	.model-viewer::before {
+		background-image: linear-gradient(rgba(40, 43, 39, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(40, 43, 39, 0.07) 1px, transparent 1px);
+		background-size: 56px 56px;
+		content: '';
+		inset: 0;
+		mask-image: linear-gradient(to bottom, black, transparent 75%);
+		pointer-events: none;
+		position: absolute;
+	}
+
+	.model-viewer canvas {
+		cursor: grab;
+		display: block;
+		height: 100%;
+		position: relative;
+		touch-action: none;
+		width: 100%;
+	}
+
+	.model-viewer canvas:active {
+		cursor: grabbing;
+	}
+
+	.viewer-hint {
+		align-items: center;
+		bottom: 27px;
+		color: #6c736b;
+		display: flex;
+		font-size: 9px;
+		gap: 10px;
+		letter-spacing: 0.13em;
+		line-height: 1.5;
+		position: absolute;
+		left: 28px;
+		z-index: 2;
+	}
+
+	.mouse-icon {
+		border: 1px solid #6c736b;
+		border-radius: 9px;
+		display: block;
+		height: 25px;
+		position: relative;
+		width: 16px;
+	}
+
+	.mouse-icon::after {
+		background: #6c736b;
+		content: '';
+		height: 5px;
+		left: 7px;
+		position: absolute;
+		top: 4px;
+		width: 1px;
+	}
+
+	.viewer-tools {
+		align-items: end;
+		bottom: 24px;
+		display: flex;
+		gap: 19px;
+		position: absolute;
+		right: 28px;
+		z-index: 2;
+	}
+
+	.viewer-tools button {
+		align-items: center;
+		background: none;
+		border: 0;
+		color: #6c736b;
+		cursor: pointer;
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+		padding: 0;
+		transition: color 160ms ease;
+	}
+
+	.viewer-tools button:hover,
+	.viewer-tools button[aria-pressed='true'] {
+		color: #202321;
+	}
+
+	.tool-icon {
+		font-size: 23px;
+		font-family: Georgia, serif;
+		font-weight: 400;
+		height: 23px;
+		line-height: 0.9;
+	}
+
+	.rotate-icon {
+		font-size: 27px;
+	}
+
+	.fullscreen-icon {
+		border: 1px solid currentColor;
+		display: block;
+		height: 16px;
+		margin: 2px 0 5px;
+		position: relative;
+		width: 16px;
+	}
+
+	.fullscreen-icon::before,
+	.fullscreen-icon::after {
+		background: #c9c6bb;
+		content: '';
+		display: block;
+		height: 7px;
+		position: absolute;
+		width: 7px;
+	}
+
+	.fullscreen-icon::before {
+		left: -2px;
+		top: -2px;
+	}
+
+	.fullscreen-icon::after {
+		bottom: -2px;
+		right: -2px;
+	}
+
+	.tool-label {
+		font-size: 8px;
+		letter-spacing: 0.12em;
+	}
+
+	@media (max-width: 760px) {
+		.viewer-hint {
+			bottom: 22px;
+			left: 16px;
+		}
+
+		.viewer-tools {
+			bottom: 20px;
+			gap: 13px;
+			right: 16px;
+		}
+
+		.tool-label {
+			display: none;
+		}
+
+		.tool-icon {
+			font-size: 25px;
+		}
+	}
+</style>
+
+<script>
+	import * as THREE from 'three';
+	import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+	import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+	const root = document.querySelector('[data-model-viewer]');
+
+	if (root instanceof HTMLElement) {
+		const hint = root.querySelector('[data-viewer-hint]');
+		const rotateButton = root.querySelector('[data-rotate]');
+		const resetButton = root.querySelector('[data-reset]');
+		const fullscreenButton = root.querySelector('[data-fullscreen]');
+		const isCompactDevice = window.matchMedia('(max-width: 760px)').matches || (navigator.hardwareConcurrency ?? 8) <= 4;
+		const scene = new THREE.Scene();
+		const camera = new THREE.PerspectiveCamera(34, 1, 0.01, 1000);
+		const renderer = new THREE.WebGLRenderer({ antialias: !isCompactDevice, alpha: true });
+		const controls = new OrbitControls(camera, renderer.domElement);
+		const modelGroup = new THREE.Group();
+		const initialTarget = new THREE.Vector3();
+		let initialPosition = new THREE.Vector3(4, 2.6, 5.2);
+		let frameId = 0;
+
+		renderer.setPixelRatio(Math.min(window.devicePixelRatio, isCompactDevice ? 1 : 1.5));
+		renderer.outputColorSpace = THREE.SRGBColorSpace;
+		renderer.toneMapping = THREE.ACESFilmicToneMapping;
+		renderer.toneMappingExposure = 1.15;
+		renderer.shadowMap.enabled = !isCompactDevice;
+		renderer.shadowMap.type = THREE.PCFShadowMap;
+		root.appendChild(renderer.domElement);
+
+		scene.add(modelGroup);
+		scene.add(new THREE.HemisphereLight(0xf7f4e9, 0x575a50, 2.2));
+		const keyLight = new THREE.DirectionalLight(0xfff6df, 3.8);
+		keyLight.position.set(4, 7, 4);
+		keyLight.castShadow = !isCompactDevice;
+		keyLight.shadow.mapSize.set(512, 512);
+		keyLight.shadow.camera.left = -4;
+		keyLight.shadow.camera.right = 4;
+		keyLight.shadow.camera.top = 4;
+		keyLight.shadow.camera.bottom = -4;
+		keyLight.shadow.camera.near = 0.1;
+		keyLight.shadow.camera.far = 20;
+		keyLight.shadow.bias = -0.0005;
+		scene.add(keyLight);
+		const fillLight = new THREE.DirectionalLight(0xd9e9ff, 1.5);
+		fillLight.position.set(-4, 3, -2);
+		scene.add(fillLight);
+
+		const floor = new THREE.Mesh(
+			new THREE.CircleGeometry(9, 64),
+			new THREE.ShadowMaterial({ color: 0x292d27, opacity: 0.16 }),
+		);
+		floor.rotation.x = -Math.PI / 2;
+		floor.position.y = -0.03;
+		floor.receiveShadow = true;
+		scene.add(floor);
+
+		controls.enableDamping = true;
+		controls.dampingFactor = 0.07;
+		controls.minDistance = 1.5;
+		controls.maxDistance = 12;
+		controls.enablePan = false;
+		controls.enableRotate = true;
+		controls.enableZoom = true;
+		controls.autoRotateSpeed = 1.4;
+
+		const fitModel = (object: THREE.Object3D) => {
+			const bounds = new THREE.Box3().setFromObject(object);
+			const size = bounds.getSize(new THREE.Vector3());
+			const center = bounds.getCenter(new THREE.Vector3());
+			const maxSize = Math.max(size.x, size.y, size.z);
+			const scale = 2.35 / maxSize;
+			object.scale.setScalar(scale);
+			object.position.sub(center.multiplyScalar(scale));
+			const adjustedBounds = new THREE.Box3().setFromObject(object);
+			const adjustedCenter = adjustedBounds.getCenter(new THREE.Vector3());
+			object.position.y -= adjustedBounds.min.y + 0.05;
+			initialTarget.set(adjustedCenter.x, adjustedCenter.y, adjustedCenter.z);
+			initialPosition.set(maxSize * scale * 1.45, maxSize * scale * 0.9, maxSize * scale * 1.75);
+			camera.position.copy(initialPosition);
+			controls.target.copy(initialTarget);
+			controls.update();
+		};
+
+		new GLTFLoader().load(
+			'/models/escritorio.glb',
+			(gltf) => {
+				modelGroup.add(gltf.scene);
+				gltf.scene.traverse((child) => {
+					if (child instanceof THREE.Mesh) {
+						child.castShadow = !isCompactDevice;
+						child.receiveShadow = !isCompactDevice;
+					}
+				});
+				fitModel(gltf.scene);
+				if (hint) hint.style.opacity = '1';
+				requestRender();
+			},
+		);
+
+		const render = () => {
+			frameId = 0;
+			controls.update();
+			renderer.render(scene, camera);
+			if (controls.autoRotate) requestRender();
+		};
+
+		const requestRender = () => {
+			if (!frameId) frameId = requestAnimationFrame(render);
+		};
+
+		controls.addEventListener('change', requestRender);
+
+		const resize = () => {
+			const bounds = root.getBoundingClientRect();
+			camera.aspect = bounds.width / bounds.height;
+			camera.updateProjectionMatrix();
+			renderer.setSize(bounds.width, bounds.height, false);
+			requestRender();
+		};
+
+		const resetView = () => {
+			camera.position.copy(initialPosition);
+			controls.target.copy(initialTarget);
+			controls.update();
+		};
+
+		rotateButton?.addEventListener('click', () => {
+			controls.autoRotate = !controls.autoRotate;
+			rotateButton.setAttribute('aria-pressed', String(controls.autoRotate));
+			requestRender();
+		});
+		resetButton?.addEventListener('click', () => {
+			resetView();
+			requestRender();
+		});
+		fullscreenButton?.addEventListener('click', () => {
+			if (document.fullscreenElement) {
+				document.exitFullscreen();
+			} else {
+				root.requestFullscreen?.();
+			}
+		});
+		window.addEventListener('resize', resize);
+		resize();
+		requestRender();
+
+		window.addEventListener('pagehide', () => {
+			cancelAnimationFrame(frameId);
+			controls.dispose();
+			renderer.dispose();
+		});
+	}
+</script>

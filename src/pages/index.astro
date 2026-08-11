@@ -1,11 +1,391 @@
 ---
-import Welcome from '../components/Welcome.astro';
+import ModelViewer from '../components/ModelViewer.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
 ---
 
 <Layout>
-	<Welcome />
+	<main class="site-shell">
+		<header class="topbar">
+			<a class="brand" href="/" aria-label="Voxel studio, inicio">
+				<span class="brand-mark" aria-hidden="true">V</span>
+				<span>VOXEL<br /><em>STUDIO</em></span>
+			</a>
+			<div class="topbar-meta">
+				<span class="eyebrow">OBJETO DIGITAL / 001</span>
+				<span class="availability"><i></i> VISUALIZADOR ACTIVO</span>
+			</div>
+		</header>
+
+		<section class="intro" aria-labelledby="page-title">
+			<div class="intro-copy">
+				<p class="kicker"><span>01</span> MODELO 3D / MOBILIARIO</p>
+				<h1 id="page-title">Escritorio<span class="accent">.</span></h1>
+				<p class="lede">Una pieza de trabajo serena, construida para concentrar lo esencial. Explora el modelo en tiempo real.</p>
+			</div>
+			<div class="intro-note">
+				<span class="note-line"></span>
+				<p>Gira el objeto para<br />verlo desde cualquier ángulo.</p>
+			</div>
+		</section>
+
+		<section class="viewer-section" aria-label="Visor del modelo Escritorio">
+			<div class="viewer-label label-left"><span>ARCHIVO</span><strong>escritorio.glb</strong></div>
+			<div class="viewer-label label-right"><span>VISTA</span><strong>ORBITAL / 360°</strong></div>
+			<ModelViewer />
+		</section>
+
+		<section class="details" aria-label="Detalles del modelo">
+			<div class="detail-intro">
+				<span class="section-number">02</span>
+				<p>DETALLES DE<br />LA PIEZA</p>
+			</div>
+			<div class="detail-item">
+				<span>TIPO</span>
+				<strong>Objeto 3D</strong>
+			</div>
+			<div class="detail-item">
+				<span>FORMATO</span>
+				<strong>GLB / PBR</strong>
+			</div>
+			<div class="detail-item">
+				<span>ESCALA</span>
+				<strong>1 : 1</strong>
+			</div>
+			<div class="detail-item detail-status">
+				<span>ESTADO</span>
+				<strong><i></i> LISTO PARA EXPLORAR</strong>
+			</div>
+		</section>
+
+		<footer class="footer">
+			<span>VOXEL / 2026</span>
+			<span>HECHO PARA LA PANTALLA</span>
+			<a href="#page-title">VOLVER ARRIBA <span aria-hidden="true">↗</span></a>
+		</footer>
+	</main>
 </Layout>
+
+<style>
+	:global(body) {
+		color: #202321;
+		font-family: Arial, Helvetica, sans-serif;
+	}
+
+	.site-shell {
+		max-width: 1440px;
+		min-height: 100vh;
+		margin: 0 auto;
+		padding: 0 42px;
+	}
+
+	.topbar {
+		align-items: center;
+		border-bottom: 1px solid rgba(32, 35, 33, 0.25);
+		display: flex;
+		justify-content: space-between;
+		min-height: 80px;
+	}
+
+	.brand {
+		align-items: center;
+		color: inherit;
+		display: flex;
+		font-size: 11px;
+		font-weight: 700;
+		gap: 10px;
+		letter-spacing: 0.1em;
+		line-height: 0.95;
+		text-decoration: none;
+	}
+
+	.brand em {
+		color: #6d746e;
+		font-style: normal;
+		font-weight: 400;
+	}
+
+	.brand-mark {
+		align-items: center;
+		background: #202321;
+		color: #d8f36b;
+		display: flex;
+		font-family: Georgia, serif;
+		font-size: 20px;
+		height: 29px;
+		justify-content: center;
+		line-height: 1;
+		width: 29px;
+	}
+
+	.topbar-meta {
+		align-items: center;
+		display: flex;
+		gap: 42px;
+	}
+
+	.eyebrow,
+	.availability,
+	.kicker,
+	.viewer-label,
+	.detail-item span,
+	.detail-intro,
+	.footer {
+		font-size: 10px;
+		letter-spacing: 0.14em;
+	}
+
+	.eyebrow,
+	.viewer-label span,
+	.detail-item span,
+	.detail-intro,
+	.footer {
+		color: #737871;
+	}
+
+	.availability {
+		align-items: center;
+		display: flex;
+		gap: 8px;
+	}
+
+	.availability i,
+	.detail-status i {
+		background: #96b71d;
+		border-radius: 50%;
+		display: inline-block;
+		height: 6px;
+		width: 6px;
+	}
+
+	.intro {
+		align-items: end;
+		display: flex;
+		justify-content: space-between;
+		padding: 75px 7.4% 47px;
+	}
+
+	.kicker {
+		align-items: center;
+		color: #6e756d;
+		display: flex;
+		gap: 14px;
+		margin: 0 0 20px;
+	}
+
+	.kicker span,
+	.section-number {
+		color: #202321;
+		font-size: 11px;
+		font-weight: 700;
+	}
+
+	h1 {
+		font-family: Georgia, 'Times New Roman', serif;
+		font-size: clamp(64px, 10vw, 136px);
+		font-weight: 400;
+		letter-spacing: -0.075em;
+		line-height: 0.82;
+		margin: 0;
+	}
+
+	.accent {
+		color: #98b91f;
+	}
+
+	.lede {
+		color: #606861;
+		font-size: 14px;
+		line-height: 1.55;
+		margin: 28px 0 0;
+		max-width: 300px;
+	}
+
+	.intro-note {
+		align-items: start;
+		display: flex;
+		gap: 12px;
+		padding-bottom: 5px;
+	}
+
+	.note-line {
+		background: #98b91f;
+		display: block;
+		height: 1px;
+		margin-top: 7px;
+		width: 36px;
+	}
+
+	.intro-note p {
+		color: #737871;
+		font-size: 11px;
+		line-height: 1.45;
+		margin: 0;
+	}
+
+	.viewer-section {
+		background: #c9c6bb;
+		height: min(60vw, 660px);
+		min-height: 460px;
+		position: relative;
+	}
+
+	.viewer-label {
+		align-items: end;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		position: absolute;
+		top: 26px;
+		z-index: 2;
+	}
+
+	.viewer-label strong {
+		color: #202321;
+		font-size: 11px;
+		font-weight: 400;
+		letter-spacing: 0.08em;
+	}
+
+	.label-left {
+		left: 28px;
+	}
+
+	.label-right {
+		right: 28px;
+	}
+
+	.details {
+		border-bottom: 1px solid rgba(32, 35, 33, 0.25);
+		display: grid;
+		grid-template-columns: 1.4fr repeat(4, 1fr);
+		padding: 26px 7.4% 31px;
+	}
+
+	.detail-intro {
+		align-items: start;
+		display: flex;
+		gap: 20px;
+		line-height: 1.4;
+	}
+
+	.detail-intro p {
+		margin: 0;
+	}
+
+	.detail-item {
+		border-left: 1px solid rgba(32, 35, 33, 0.2);
+		display: flex;
+		flex-direction: column;
+		gap: 13px;
+		padding-left: 24px;
+	}
+
+	.detail-item strong {
+		font-size: 12px;
+		font-weight: 400;
+		letter-spacing: 0.06em;
+	}
+
+	.detail-status strong {
+		align-items: center;
+		display: flex;
+		font-size: 10px;
+		gap: 7px;
+		white-space: nowrap;
+	}
+
+	.footer {
+		display: flex;
+		justify-content: space-between;
+		padding: 22px 0 28px;
+	}
+
+	.footer a {
+		color: #202321;
+		text-decoration: none;
+	}
+
+	.footer a span {
+		color: #98b91f;
+		font-size: 15px;
+		margin-left: 8px;
+	}
+
+	@media (max-width: 760px) {
+		.site-shell {
+			padding: 0 18px;
+		}
+
+		.topbar {
+			min-height: 68px;
+		}
+
+		.topbar-meta {
+			gap: 0;
+		}
+
+		.eyebrow {
+			display: none;
+		}
+
+		.availability {
+			font-size: 9px;
+		}
+
+		.intro {
+			align-items: start;
+			flex-direction: column;
+			padding: 54px 4px 35px;
+		}
+
+		.intro-note {
+			margin-top: 28px;
+		}
+
+		.viewer-section {
+			height: 75vh;
+			min-height: 420px;
+		}
+
+		.viewer-label {
+			top: 18px;
+		}
+
+		.label-left {
+			left: 16px;
+		}
+
+		.label-right {
+			right: 16px;
+		}
+
+		.details {
+			gap: 27px 0;
+			grid-template-columns: repeat(2, 1fr);
+			padding: 25px 4px 30px;
+		}
+
+		.detail-intro {
+			grid-column: 1 / -1;
+		}
+
+		.detail-item {
+			padding-left: 16px;
+		}
+
+		.detail-item:nth-child(2n) {
+			border-left: 0;
+			padding-left: 0;
+		}
+
+		.detail-status strong {
+			white-space: normal;
+		}
+
+		.footer {
+			font-size: 9px;
+			gap: 15px;
+			line-height: 1.4;
+		}
+	}
+</style>
